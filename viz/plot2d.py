@@ -238,8 +238,8 @@ def _apply_2d_layout(
         title={"text": title, "x": 0.02, "xanchor": "left"},
         template="plotly_dark",
         height=height,
-        margin={"l": 20, "r": 20, "t": 55, "b": 20},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "left", "x": 0.0},
+        margin={"l": 20, "r": 20, "t": 60, "b": 70},
+        legend={"orientation": "h", "yanchor": "top", "y": -0.18, "xanchor": "center", "x": 0.5},
         xaxis={
             "range": [cx - half_span, cx + half_span],
             "zeroline": True,

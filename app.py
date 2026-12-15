@@ -72,9 +72,9 @@ def _render_nullrange_tab(A: np.ndarray, shape: Shape2D) -> None:
 
     left_col, right_col = st.columns(2, gap="large")
     with left_col:
-        st.plotly_chart(fig_domain, use_container_width=True, key="nr_domain")
+        st.plotly_chart(fig_domain, width="stretch", key="nr_domain")
     with right_col:
-        st.plotly_chart(fig_codomain, use_container_width=True, key="nr_codomain")
+        st.plotly_chart(fig_codomain, width="stretch", key="nr_codomain")
 
     report = rank_nullity_report(A, tol=TOL)
     r_val = int(report["rank"])
@@ -120,6 +120,8 @@ def _render_nullrange_tab(A: np.ndarray, shape: Shape2D) -> None:
     st.divider()
     st.subheader("Watch rank-nullity happen")
     ctrl_col, test_col = st.columns([3, 1])
+    with test_col:
+        use_near_zero = st.checkbox("Use near-zero s = 1e-12", value=False)
     with ctrl_col:
         s_slider = st.slider(
             "Collapse",
@@ -127,10 +129,11 @@ def _render_nullrange_tab(A: np.ndarray, shape: Shape2D) -> None:
             max_value=1.0,
             value=1.0,
             step=0.02,
+            disabled=use_near_zero,
             help="Drags [[1, 0], [0, s]] from identity (s = 1.0) down to collapse (s = 0.0).",
         )
-    with test_col:
-        use_near_zero = st.checkbox("Use near-zero s = 1e-12", value=False)
+        if use_near_zero:
+            st.caption("Collapse slider is disabled while using s = 1e-12.")
 
     s_val = 1e-12 if use_near_zero else float(s_slider)
     collapse_A = scaling(1.0, s_val)
@@ -154,9 +157,9 @@ def _render_nullrange_tab(A: np.ndarray, shape: Shape2D) -> None:
     col_dom_fig, col_cod_fig = make_nullrange_figures(collapse_A, shape.vertices, shape.edges)
     c_left, c_right = st.columns(2, gap="large")
     with c_left:
-        st.plotly_chart(col_dom_fig, use_container_width=True, key="collapse_domain")
+        st.plotly_chart(col_dom_fig, width="stretch", key="collapse_domain")
     with c_right:
-        st.plotly_chart(col_cod_fig, use_container_width=True, key="collapse_codomain")
+        st.plotly_chart(col_cod_fig, width="stretch", key="collapse_codomain")
 
 
 def _build_matrix_from_sidebar(mode: str) -> np.ndarray:
@@ -285,7 +288,7 @@ def main() -> None:
                         show_grid=show_grid,
                         show_original=show_original,
                     )
-                    st.plotly_chart(fig, use_container_width=True, key="transform_2d")
+                    st.plotly_chart(fig, width="stretch", key="transform_2d")
                 except ValueError as exc:
                     st.error(f"Could not render transformation: {exc}")
 
@@ -313,15 +316,15 @@ def main() -> None:
 
                 st.divider()
                 if not invertible or inv_A is None:
-                    st.button("Apply inverse", disabled=True, use_container_width=True)
+                    st.button("Apply inverse", disabled=True, width="stretch")
                     st.caption("Disabled: det(A) = 0, so the matrix is singular and has no inverse.")
                 elif not inverse_active:
-                    if st.button("Apply inverse", use_container_width=True):
+                    if st.button("Apply inverse", width="stretch"):
                         st.session_state["inverse_applied"] = True
                         st.rerun()
                 else:
                     st.success("Applied A⁻¹ to A·shape — returned to the original shape.")
-                    if st.button("Return to transformed shape", use_container_width=True):
+                    if st.button("Return to transformed shape", width="stretch"):
                         st.session_state["inverse_applied"] = False
                         st.rerun()
 
