@@ -98,6 +98,10 @@ def _add_arrow_3d(
     legendgroup: str | None = None,
     showlegend: bool = True,
     show_text: bool = True,
+    line_width: int = 6,
+    dash: str = "solid",
+    marker_symbol: str = "circle",
+    marker_size: int = 4,
 ) -> None:
     """Draw a 3D vector arrow from the origin with a Cone tip and optional text label."""
     vx, vy, vz = float(vec[0]), float(vec[1]), float(vec[2])
@@ -110,8 +114,12 @@ def _add_arrow_3d(
             y=[0.0, vy] if not is_zero else [0.0],
             z=[0.0, vz] if not is_zero else [0.0],
             mode="lines+markers" if not is_zero else "markers",
-            line={"color": color, "width": 6},
-            marker={"color": color, "size": 4 if not is_zero else 6},
+            line={"color": color, "width": line_width, "dash": dash},
+            marker={
+                "color": color,
+                "size": marker_size if not is_zero else max(marker_size, 6),
+                "symbol": marker_symbol,
+            },
             name=label,
             legendgroup=legendgroup,
             showlegend=showlegend,

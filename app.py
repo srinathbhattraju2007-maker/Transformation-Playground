@@ -1,4 +1,4 @@
-"""Transformation Playground — Streamlit app (Phase 4: 2D and 3D modes)."""
+"""Transformation Playground — Streamlit app (Transform, Null space & Range, Learn)."""
 
 from __future__ import annotations
 
@@ -247,6 +247,114 @@ def _render_nullrange_tab(
         st.plotly_chart(col_cod_fig, width="stretch", key=f"collapse_codomain_{dim}d")
 
 
+def _render_learn_tab() -> None:
+    """Render static study notes and guided demos in the Learn tab."""
+    st.subheader("Study Notes: Linear Transformations & Rank-Nullity")
+
+    with st.expander("1. What is a linear transformation?", expanded=True):
+        st.markdown(
+            "A function $T : \\mathbb{R}^n \\to \\mathbb{R}^m$ is **linear** if it preserves vector "
+            "addition and scalar multiplication for **all** vectors $u, v$ and **all** scalars $c$:"
+        )
+        st.latex(r"T(u + v) = T(u) + T(v) \qquad\text{and}\qquad T(c u) = c\,T(u)")
+        st.markdown(
+            "Setting $c = 0$ gives an immediate consequence: every linear transformation must fix the origin:"
+        )
+        st.latex(r"T(0) = 0")
+        st.markdown(
+            "Geometrically, linear transformations keep grid lines **straight, parallel, and evenly spaced**, "
+            "and they never move the origin. Because **translation** $T(x) = x + b$ (with $b \\neq 0$) moves "
+            "the origin to $b$, translation is **not** a linear transformation."
+        )
+
+    with st.expander("2. Matrix representation"):
+        st.markdown(
+            "Every linear transformation $T : \\mathbb{R}^n \\to \\mathbb{R}^m$ is completely determined "
+            "by where it sends the standard basis vectors $e_1, e_2$ (and $e_3$ in 3D). Placing those "
+            "output vectors side by side gives the transformation matrix $A$:"
+        )
+        st.latex(r"A = \begin{bmatrix} \mid & \mid & & \mid \\ T(e_1) & T(e_2) & \cdots & T(e_n) \\ \mid & \mid & & \mid \end{bmatrix}, \qquad T(x) = Ax")
+        st.markdown(
+            "In the **Transform** tab, the orange (`A·e1`), purple (`A·e2`), and teal (`A·e3`) arrows show "
+            "these columns directly."
+        )
+
+    with st.expander("3. Determinant"):
+        st.markdown(
+            "For a square matrix $A$, the **determinant** $\\det(A)$ measures how $A$ scales "
+            "signed **area** (in 2D) or **volume** (in 3D):"
+        )
+        st.latex(r"\text{Area/Volume scale factor} = |\det(A)|")
+        st.markdown(
+            "- **$\\det(A) > 0$**: orientation is preserved (a right-handed frame stays right-handed).\n"
+            "- **$\\det(A) < 0$**: orientation flips (the shape is mirrored/inside-out).\n"
+            "- **$\\det(A) = 0$**: space collapses into a lower dimension (zero area or volume), "
+            "so $A$ is **not invertible**."
+        )
+
+    with st.expander("4. Null space"):
+        st.markdown(
+            "The **null space** (or kernel) of $A$ is the set of all input vectors that $A$ crushes to the zero vector:"
+        )
+        st.latex(r"\operatorname{Null}(A) = \{ x \in \mathbb{R}^n : Ax = 0 \}")
+        st.markdown(
+            "Geometrically, $\\operatorname{Null}(A)$ is always a subspace passing through the origin: "
+            "just the origin $\\{0\\}$ when $A$ is invertible (nothing collapses), a **line** through the origin "
+            "(1D collapse), a **plane** through the origin in 3D (2D collapse), or all of $\\mathbb{R}^n$ for the zero matrix."
+        )
+
+    with st.expander("5. Range (column space)"):
+        st.markdown(
+            "The **range** (or column space) of $A$ is the set of all possible outputs $Ax$, which equals "
+            "all linear combinations (the span) of the columns of $A$:"
+        )
+        st.latex(r"\operatorname{Range}(A) = \{ Ax : x \in \mathbb{R}^n \} = \operatorname{span}(A e_1, \dots, A e_n)")
+        st.markdown(
+            "Geometrically, $\\operatorname{Range}(A)$ is the space that your transformed shape actually lives in "
+            "after applying $A$: the full codomain when $A$ has full rank, or a **plane**, **line**, or **point** at the origin when space collapses."
+        )
+
+    with st.expander("6. Rank, nullity, and the Rank-Nullity Theorem"):
+        st.markdown(
+            "The **rank** of $A$ is the dimension of $\\operatorname{Range}(A)$ (the dimensions that survive). "
+            "The **nullity** of $A$ is the dimension of $\\operatorname{Null}(A)$ (the dimensions that collapse to $0$). "
+            "The **Rank-Nullity Theorem** says these dimensions always add up to the input dimension $n$:"
+        )
+        st.latex(r"\operatorname{rank}(A) + \operatorname{nullity}(A) = n")
+        st.markdown(
+            "**Cube-collapse example:** Take $A = \\operatorname{diag}(1, 1, s)$ in 3D ($n = 3$). "
+            "When $s > 0$, the cube stays 3D ($\\operatorname{rank} = 3, \\operatorname{nullity} = 0$). "
+            "As $s$ reaches $0$, the cube squashes flat into a 2D square in the $xy$-plane: "
+            "one surviving dimension is lost from the output ($\\operatorname{rank}$ drops from $3$ to $2$) "
+            "and moves directly into the null space ($\\operatorname{nullity}$ rises from $0$ to $1$, the $z$-axis)."
+        )
+
+    with st.expander("7. How this app computes things"):
+        st.markdown(
+            "All matrix diagnostics in this app are computed using the **Singular Value Decomposition (SVD)** "
+            "of $A$:"
+        )
+        st.latex(r"A = U \Sigma V^T")
+        st.markdown(
+            "- **Rank**: the number of singular values $\\sigma_i > \\text{TOL}$.\n"
+            "- **Null space basis**: the right singular vectors (rows of $V^T$) whose singular values satisfy $\\sigma_i \\le \\text{TOL}$.\n"
+            "- **Range basis**: the left singular vectors (columns of $U$) whose singular values satisfy $\\sigma_i > \\text{TOL}$.\n\n"
+            "**Why a tolerance ($\\text{TOL} = 10^{-10}$)?** Computers represent real numbers in finite floating-point "
+            "precision, so mathematically zero singular values (like after rotating or projecting) often appear as tiny numbers "
+            "around $10^{-16}$. Comparing against $\\text{TOL}$ prevents floating-point rounding noise from being miscounted as an extra dimension."
+        )
+
+    with st.expander("8. Try this: 3 guided demos", expanded=True):
+        st.markdown(
+            "**(a) 2D Rotation by 45°** *(Sidebar: Dimension = 2D, Preset = Rotation, Angle = 45°)*\n"
+            "- **What to look for:** In **Transform**, $\\det(A) = 1.0$, area is unchanged, orientation is preserved, and `A·e1` and `A·e2` stay perpendicular with unit length. In **Null space & Range**, Rank = 2, Nullity = 0 (only the red origin dot collapses), and Range is the whole green plane.\n\n"
+            "**(b) 2D Custom matrix `[[1, 2], [2, 4]]`** *(Sidebar: Dimension = 2D, Custom matrix = `[1, 2]` / `[2, 4]`)*\n"
+            "- **What to look for:** The second column is twice the first, so $\\det(A) = 0$, Rank = 1, Nullity = 1, and **Apply inverse** is disabled. In **Transform**, the shape squashes onto a single line. In **Null space & Range**, vectors along the red line $(-2, 1)$ collapse to the origin, while outputs lie along the green line $(1, 2)$.\n\n"
+            "**(c) 3D Projection onto a plane with normal `(0, 0, 1)`** *(Sidebar: Dimension = 3D, Preset = Projection onto plane, normal = `(0, 0, 1)`)*\n"
+            "- **What to look for:** With Unit cube selected, $\\det(A) = 0$, Rank = 2, Nullity = 1. In **Transform**, the 3D cube flattens onto the $xy$-plane. In **Null space & Range**, the red $z$-axis is the 1D null space (its sample arrows land as red dots at `(0, 0, 0)`), and the green $xy$-plane mesh is the 2D range."
+        )
+
+
 def _build_matrix_2d_from_sidebar(mode: str) -> np.ndarray:
     """Construct and validate the 2x2 transformation matrix A from sidebar widgets."""
     if mode == "Custom matrix":
@@ -434,9 +542,6 @@ def main() -> None:
         [
             "Transform",
             "Null space & Range",
-            "Linearity",
-            "Composition",
-            "Eigen & SVD",
             "Learn",
         ]
     )
@@ -527,9 +632,8 @@ def main() -> None:
             shape = _get_shape_2d(shape_name) if dim == 2 else _get_shape_3d(shape_name)
             _render_nullrange_tab(A, shape, dim)
 
-    for placeholder_tab in tabs[2:]:
-        with placeholder_tab:
-            st.info("Coming soon")
+    with tabs[2]:
+        _render_learn_tab()
 
 
 if __name__ == "__main__":
